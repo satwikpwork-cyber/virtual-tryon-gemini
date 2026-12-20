@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import Depends, File, UploadFile
 
 from app.core.config import Settings, get_settings
+from app.core.exceptions import ConfigurationError
 from app.models.gemini import GenerationConfig
 from app.models.upload import ValidatedImage
 from app.services.gemini_google import GoogleGeminiProvider
@@ -14,9 +15,6 @@ from app.services.prompt_builder import PromptBuilder
 from app.services.storage_service import LocalStorageProvider, StorageProvider
 from app.services.tryon_service import TryOnService
 from app.services.validation_service import ImageValidationPolicy, ImageValidator
-from app.services.video_provider import FakeVideoProvider, VideoProvider
-from app.services.video_veo import VeoVideoProvider
-from app.services.video_service import VideoService
 
 
 def get_image_validator(settings: Settings = Depends(get_settings)) -> ImageValidator:
@@ -75,7 +73,7 @@ def get_gemini_provider(settings: Settings = Depends(get_settings)) -> GeminiPro
         return FakeGeminiProvider()
     if settings.gemini_use_vertex:
         if not settings.gemini_project_id:
-            raise RuntimeError(
+            raise ConfigurationError(
                 "GEMINI_PROJECT_ID is required when GEMINI_USE_VERTEX is true."
             )
         return GoogleGeminiProvider(
@@ -84,7 +82,7 @@ def get_gemini_provider(settings: Settings = Depends(get_settings)) -> GeminiPro
             location=settings.gemini_location,
         )
     if not settings.gemini_api_key:
-        raise RuntimeError(
+        raise ConfigurationError(
             "GEMINI_API_KEY is required when GEMINI_PROVIDER is 'google'."
         )
     return GoogleGeminiProvider(api_key=settings.gemini_api_key)
@@ -120,26 +118,3 @@ def get_tryon_service(
         preprocessor=preprocessor,
         gemini_service=gemini_service,
     )
-
-
-def get_video_provider(settings: Settings = Depends(get_settings)) -> VideoProvider:
-    if settings.video_provider == "veo":
-        if not settings.gemini_api_key:
-            raise RuntimeError(
-                "GEMINI_API_KEY is required when VIDEO_PROVIDER is 'veo'."
-            )
-        return VeoVideoProvider(
-            api_key=settings.gemini_api_key,
-            model=settings.veo_model,
-            prompt=settings.veo_prompt,
-            timeout_seconds=settings.veo_timeout_seconds,
-            poll_interval_seconds=settings.veo_poll_interval_seconds,
-        )
-    return FakeVideoProvider()
-
-
-def get_video_service(
-    storage: StorageProvider = Depends(get_storage_provider),
-    provider: VideoProvider = Depends(get_video_provider),
-) -> VideoService:
-    return VideoService(storage=storage, provider=provider)

@@ -5,21 +5,21 @@ from starlette.exceptions import HTTPException
 
 from app.api.middleware import REQUEST_ID_HEADER
 from app.core.exceptions import (
+    ConfigurationError,
     GeminiError,
     ResultNotFoundError,
     StorageError,
     UploadNotFoundError,
     UploadValidationError,
-    VideoError,
 )
 from app.schemas.common import ErrorDetail, ErrorModel, ErrorResponse
 
 _DOMAIN_EXCEPTIONS = (
+    ConfigurationError,
     UploadValidationError,
     StorageError,
     UploadNotFoundError,
     GeminiError,
-    VideoError,
     ResultNotFoundError,
 )
 

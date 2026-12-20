@@ -18,14 +18,12 @@ def storage_root() -> Path:
 def client() -> Iterator["object"]:
     from fastapi.testclient import TestClient
 
-    from app.api.dependencies import get_gemini_provider, get_video_provider
+    from app.api.dependencies import get_gemini_provider
     from app.main import create_app
     from app.services.gemini_provider import FakeGeminiProvider
-    from app.services.video_provider import FakeVideoProvider
 
     application = create_app()
     application.dependency_overrides[get_gemini_provider] = lambda: FakeGeminiProvider()
-    application.dependency_overrides[get_video_provider] = lambda: FakeVideoProvider()
 
     with TestClient(application) as test_client:
         yield test_client

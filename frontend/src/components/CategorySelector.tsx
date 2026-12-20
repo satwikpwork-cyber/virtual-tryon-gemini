@@ -1,4 +1,5 @@
 import { JEWELLERY_CATEGORIES, type JewelleryCategory } from "../api/types";
+import { CATEGORY_LABELS } from "../categoryMapping";
 
 interface CategorySelectorProps {
   value: JewelleryCategory;
@@ -6,9 +7,6 @@ interface CategorySelectorProps {
   onChange: (category: JewelleryCategory) => void;
 }
 
-function label(category: JewelleryCategory): string {
-  return category.charAt(0).toUpperCase() + category.slice(1);
-}
 
 export default function CategorySelector({
   value,
@@ -28,7 +26,7 @@ export default function CategorySelector({
       >
         {JEWELLERY_CATEGORIES.map((category) => (
           <option key={category} value={category}>
-            {label(category)}
+            {CATEGORY_LABELS[category]}
           </option>
         ))}
       </select>

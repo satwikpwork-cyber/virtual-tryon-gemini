@@ -16,7 +16,6 @@ from app.utils.identifiers import new_object_id
 _SUBDIR_BY_CATEGORY: dict[StorageCategory, Path] = {
     StorageCategory.UPLOAD: Path("uploads"),
     StorageCategory.OUTPUT_IMAGE: Path("outputs/images"),
-    StorageCategory.OUTPUT_VIDEO: Path("outputs/videos"),
 }
 _TMP_SUBDIR = Path("tmp")
 _OBJECT_ID_PATTERN = re.compile(r"\A[0-9a-f]{32}\Z")

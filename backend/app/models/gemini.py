@@ -7,10 +7,12 @@ from app.models.upload import ValidatedImage
 class JewelleryCategory(str, Enum):
     NECKLACE = "necklace"
     EARRINGS = "earrings"
+    NOSE_PIN = "nose_pin"
+    MAANG_TIKKA = "maang_tikka"
     RING = "ring"
     BRACELET = "bracelet"
+    BANGLES = "bangles"
     WATCH = "watch"
-    GLASSES = "glasses"
 
 
 @dataclass(frozen=True, slots=True)

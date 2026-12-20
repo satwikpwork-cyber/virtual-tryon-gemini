@@ -1,10 +1,12 @@
 export const JEWELLERY_CATEGORIES = [
   "necklace",
   "earrings",
+  "nose_pin",
+  "maang_tikka",
   "ring",
   "bracelet",
+  "bangles",
   "watch",
-  "glasses",
 ] as const;
 
 export type JewelleryCategory = (typeof JEWELLERY_CATEGORIES)[number];
@@ -38,8 +40,4 @@ export interface TryOnData {
   width: number;
   height: number;
   size_bytes: number;
-}
-
-export interface VideoData {
-  video_id: string;
 }

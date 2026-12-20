@@ -1,12 +1,10 @@
 import { useState } from "react";
 import {
   downloadResult,
-  downloadVideo,
   extractErrorMessage,
   generateTryOn,
-  generateVideo,
 } from "./api/client";
-import type { JewelleryCategory, TryOnData, VideoData } from "./api/types";
+import type { JewelleryCategory, TryOnData } from "./api/types";
 import CatalogueGrid from "./components/CatalogueGrid";
 import CategorySelector from "./components/CategorySelector";
 import ErrorBanner from "./components/ErrorBanner";
@@ -31,11 +29,6 @@ export default function App() {
   const [result, setResult] = useState<TryOnData | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
-
-  const [video, setVideo] = useState<VideoData | null>(null);
-  const [generatingVideo, setGeneratingVideo] = useState(false);
-  const [videoError, setVideoError] = useState<string | null>(null);
-  const [downloadingVideo, setDownloadingVideo] = useState(false);
 
   const bodyPart = BODY_PART_BY_CATEGORY[category];
   const person = bodyPart === "face" ? face : hand;
@@ -99,37 +92,6 @@ export default function App() {
     }
   };
 
-  const handleGenerateVideo = async () => {
-    if (!result || generatingVideo) return;
-    setGeneratingVideo(true);
-    setVideoError(null);
-    try {
-      const generated = await generateVideo(result.result_id);
-      setVideo(generated);
-    } catch (err) {
-      setVideoError(
-        extractErrorMessage(err, "Video generation failed. Please try again.")
-      );
-    } finally {
-      setGeneratingVideo(false);
-    }
-  };
-
-  const handleDownloadVideo = async () => {
-    if (!video || downloadingVideo) return;
-    setDownloadingVideo(true);
-    setVideoError(null);
-    try {
-      await downloadVideo(video.video_id);
-    } catch (err) {
-      setVideoError(
-        extractErrorMessage(err, "Download failed. Please try again.")
-      );
-    } finally {
-      setDownloadingVideo(false);
-    }
-  };
-
   const handleReset = () => {
     face.clear();
     hand.clear();
@@ -137,8 +99,6 @@ export default function App() {
     setResult(null);
     setGenerateError(null);
     setDownloadError(null);
-    setVideo(null);
-    setVideoError(null);
   };
 
   return (
@@ -162,13 +122,7 @@ export default function App() {
               result={result}
               downloading={downloading}
               downloadError={downloadError}
-              video={video}
-              generatingVideo={generatingVideo}
-              videoError={videoError}
-              downloadingVideo={downloadingVideo}
               onDownload={handleDownload}
-              onGenerateVideo={handleGenerateVideo}
-              onDownloadVideo={handleDownloadVideo}
               onReset={handleReset}
             />
           ) : (
@@ -176,7 +130,7 @@ export default function App() {
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <UploadCard
                   title="Face photo"
-                  hint="For necklaces, earrings, glasses"
+                  hint="For necklaces, earrings, nose pins, maang tikka"
                   status={face.status}
                   previewUrl={face.previewUrl}
                   error={face.error}
@@ -187,7 +141,7 @@ export default function App() {
                 />
                 <UploadCard
                   title="Hand photo"
-                  hint="For rings, bracelets, watches"
+                  hint="For rings, bracelets, bangles, watches"
                   status={hand.status}
                   previewUrl={hand.previewUrl}
                   error={hand.error}
@@ -203,7 +157,14 @@ export default function App() {
                 disabled={generating}
                 onChange={(next) => {
                   setCategory(next);
-                  setCatalogueId(null);
+                  const selected = CATALOGUE.find(
+                    (entry) => entry.id === catalogueId
+                  );
+                  // A catalogue item only fits its own category, so drop it
+                  // rather than send, say, a necklace as a ring.
+                  if (selected && selected.category !== next) {
+                    clearJewellery();
+                  }
                 }}
               />
 

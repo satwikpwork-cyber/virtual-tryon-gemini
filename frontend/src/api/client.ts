@@ -5,17 +5,12 @@ import type {
   TryOnData,
   UploadData,
   UploadKind,
-  VideoData,
 } from "./types";
 
 const api = axios.create({ baseURL: "/api/v1" });
 
 export function resultImageUrl(resultId: string): string {
   return `/api/v1/results/${resultId}`;
-}
-
-export function videoUrl(videoId: string): string {
-  return `/api/v1/videos/${videoId}/content`;
 }
 
 export async function uploadImage(
@@ -41,13 +36,6 @@ export async function generateTryOn(
     person_upload_id: personUploadId,
     jewellery_upload_id: jewelleryUploadId,
     category,
-  });
-  return data.data;
-}
-
-export async function generateVideo(imageResultId: string): Promise<VideoData> {
-  const { data } = await api.post<ResponseEnvelope<VideoData>>("/videos", {
-    image_result_id: imageResultId,
   });
   return data.data;
 }
@@ -82,8 +70,4 @@ async function downloadBlob(path: string, filename: string): Promise<void> {
 
 export async function downloadResult(resultId: string): Promise<void> {
   await downloadBlob(`/results/${resultId}`, `tryon-${resultId}.png`);
-}
-
-export async function downloadVideo(videoId: string): Promise<void> {
-  await downloadBlob(`/videos/${videoId}/content`, `tryon-${videoId}.mp4`);
 }
