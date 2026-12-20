@@ -147,28 +147,6 @@ class GeminiInvalidOutputError(GeminiError):
     default_detail = "The image generation service returned an invalid image."
 
 
-class VideoError(Exception):
-    status_code: int = 502
-    code: str = "VIDEO_UPSTREAM_ERROR"
-    default_detail: str = "The video generation service failed."
-
-    def __init__(self, detail: str | None = None) -> None:
-        self.detail = detail or self.default_detail
-        super().__init__(self.detail)
-
-
-class VideoRateLimitError(VideoError):
-    status_code = 429
-    code = "VIDEO_RATE_LIMITED"
-    default_detail = "The video generation service is rate limited."
-
-
-class VideoTimeoutError(VideoError):
-    status_code = 504
-    code = "VIDEO_UPSTREAM_TIMEOUT"
-    default_detail = "The video generation service timed out."
-
-
 class ResultNotFoundError(Exception):
     status_code: int = 404
     code: str = "NOT_FOUND"

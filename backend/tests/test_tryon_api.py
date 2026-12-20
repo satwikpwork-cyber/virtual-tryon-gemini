@@ -99,3 +99,39 @@ def test_tryon_safety_refusal_maps_to_422(client):
     error = response.json()["error"]
     assert error["code"] == "SAFETY_REFUSED"
     assert response.headers["x-request-id"] == error["request_id"]
+
+
+def test_tryon_accepts_every_supported_category(client):
+    person_id = _upload(client, png_bytes(64, 64), "person")
+    jewellery_id = _upload(client, png_bytes(48, 48), "garment")
+    for category in (
+        "necklace",
+        "earrings",
+        "nose_pin",
+        "maang_tikka",
+        "ring",
+        "bracelet",
+        "bangles",
+        "watch",
+    ):
+        response = client.post(
+            "/api/v1/try-on",
+            json={
+                "person_upload_id": person_id,
+                "jewellery_upload_id": jewellery_id,
+                "category": category,
+            },
+        )
+        assert response.status_code == 201, (category, response.text)
+
+
+def test_tryon_rejects_removed_glasses_category(client):
+    response = client.post(
+        "/api/v1/try-on",
+        json={
+            "person_upload_id": "0" * 32,
+            "jewellery_upload_id": "0" * 32,
+            "category": "glasses",
+        },
+    )
+    assert response.status_code == 422

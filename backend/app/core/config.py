@@ -37,15 +37,6 @@ class Settings(BaseSettings):
 
     preprocess_max_dimension: int = 1536
 
-    video_provider: str = "fake"
-
-    veo_model: str = "models/veo-3.1-fast-generate-preview"
-    veo_prompt: str = (
-        "The person gently turns their head and smiles naturally while keeping the jewellery clearly visible. The camera remains steady. Maintain identity, lighting and jewellery appearance."
-    )
-    veo_timeout_seconds: float = 300.0
-    veo_poll_interval_seconds: float = 10.0
-
     def configuration_errors(self) -> list[str]:
         errors: list[str] = []
         if self.gemini_provider == "google":
@@ -58,8 +49,6 @@ class Settings(BaseSettings):
                 errors.append(
                     "GEMINI_API_KEY is required when GEMINI_PROVIDER is 'google'."
                 )
-        if self.video_provider == "veo" and not self.gemini_api_key:
-            errors.append("GEMINI_API_KEY is required when VIDEO_PROVIDER is 'veo'.")
         return errors
 
     @property

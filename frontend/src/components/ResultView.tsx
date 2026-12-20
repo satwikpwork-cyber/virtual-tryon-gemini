@@ -1,19 +1,12 @@
-import { resultImageUrl, videoUrl } from "../api/client";
-import type { TryOnData, VideoData } from "../api/types";
-import Spinner from "./Spinner";
+import { resultImageUrl } from "../api/client";
+import type { TryOnData } from "../api/types";
 
 interface ResultViewProps {
   originalUrl: string;
   result: TryOnData;
   downloading: boolean;
   downloadError: string | null;
-  video: VideoData | null;
-  generatingVideo: boolean;
-  videoError: string | null;
-  downloadingVideo: boolean;
   onDownload: () => void;
-  onGenerateVideo: () => void;
-  onDownloadVideo: () => void;
   onReset: () => void;
 }
 
@@ -22,13 +15,7 @@ export default function ResultView({
   result,
   downloading,
   downloadError,
-  video,
-  generatingVideo,
-  videoError,
-  downloadingVideo,
   onDownload,
-  onGenerateVideo,
-  onDownloadVideo,
   onReset,
 }: ResultViewProps) {
   return (
@@ -78,51 +65,6 @@ export default function ResultView({
         >
           Start over
         </button>
-      </div>
-
-      <div className="flex flex-col gap-3 border-t border-slate-100 pt-6">
-        {video ? (
-          <>
-            <video
-              src={videoUrl(video.video_id)}
-              controls
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full rounded-2xl bg-black ring-1 ring-slate-200"
-            />
-            <button
-              type="button"
-              onClick={onDownloadVideo}
-              disabled={downloadingVideo}
-              className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
-            >
-              {downloadingVideo ? "Preparing download…" : "Download video"}
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={onGenerateVideo}
-            disabled={generatingVideo}
-            className="flex items-center justify-center gap-2 rounded-xl bg-slate-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-900 disabled:opacity-60"
-          >
-            {generatingVideo ? (
-              <>
-                <Spinner /> Generating video…
-              </>
-            ) : (
-              "Generate video"
-            )}
-          </button>
-        )}
-
-        {videoError && (
-          <p className="text-center text-sm font-medium text-rose-600">
-            {videoError}
-          </p>
-        )}
       </div>
     </div>
   );

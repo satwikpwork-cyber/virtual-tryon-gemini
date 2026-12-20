@@ -12,18 +12,16 @@ def provider(tmp_path) -> LocalStorageProvider:
 
 
 def test_creates_directory_layout(provider, tmp_path):
-    for subdir in ("uploads", "outputs/images", "outputs/videos", "tmp"):
+    for subdir in ("uploads", "outputs/images", "tmp"):
         assert (tmp_path / subdir).is_dir()
 
 
 def test_saves_across_categories(provider, tmp_path):
     upload = provider.save(png_bytes(), ".png", StorageCategory.UPLOAD)
     image = provider.save(b"\x00result", ".png", StorageCategory.OUTPUT_IMAGE)
-    video = provider.save(b"\x00video", ".mp4", StorageCategory.OUTPUT_VIDEO)
 
     assert upload.key.startswith("uploads/") and upload.key.endswith(".png")
     assert image.key.startswith("outputs/images/")
-    assert video.key.startswith("outputs/videos/") and video.key.endswith(".mp4")
     assert (tmp_path / upload.key).is_file()
     assert upload.filename == f"{upload.object_id}.png"
 

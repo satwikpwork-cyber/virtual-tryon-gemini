@@ -11,7 +11,6 @@ from app.core.exceptions import (
     StorageError,
     UploadNotFoundError,
     UploadValidationError,
-    VideoError,
 )
 from app.schemas.common import ErrorDetail, ErrorModel, ErrorResponse
 
@@ -21,7 +20,6 @@ _DOMAIN_EXCEPTIONS = (
     StorageError,
     UploadNotFoundError,
     GeminiError,
-    VideoError,
     ResultNotFoundError,
 )
 

@@ -1,6 +1,6 @@
 # AI Virtual Jewellery Try-On
 
-A full-stack AI application that allows users to virtually try jewellery before purchasing it. Users can upload a face or hand image, select a jewellery item from the catalogue (or upload their own), and generate a realistic try-on image using Google's Gemini image generation model. The generated image can also be converted into a short video using Google Veo.
+A full-stack AI application that allows users to virtually try jewellery before purchasing it. Users can upload a face or hand image, select a jewellery item from the catalogue (or upload their own), and generate a realistic try-on image using Google's Gemini image generation model.
 
 This project was developed as part of the **Backend Intern Assignment** for **Sixth Dimension Labs**.
 
@@ -19,8 +19,7 @@ The application follows a simple workflow.
 3. The backend validates both images.
 4. Google Gemini (Nano Banana Pro) generates a realistic try-on image.
 5. The generated image is stored locally.
-6. Google Veo generates a short animation from the generated image.
-7. The frontend displays both the final image and the generated video.
+6. The frontend displays the original and the try-on side by side.
 
 The project was designed to keep the backend modular so that AI providers can be replaced without changing the API or frontend.
 
@@ -33,10 +32,13 @@ The project was designed to keep the backend modular so that AI providers can be
 - Upload face images for:
   - Necklaces
   - Earrings
+  - Nose pins and nose rings
+  - Maang tikka
 
 - Upload hand images for:
   - Rings
   - Bracelets
+  - Bangles
   - Watches
 
 - Upload custom jewellery images.
@@ -71,14 +73,6 @@ Uses **Google Gemini Nano Banana Pro** to:
 
 ---
 
-### AI Video Generation
-
-Uses **Google Veo** to generate a short animation from the final try-on image.
-
-The generated video is stored locally and displayed directly in the frontend.
-
----
-
 ### Validation
 
 Before any AI request is sent:
@@ -98,7 +92,6 @@ This includes:
 
 - Uploaded images
 - Generated try-on images
-- Generated videos
 
 No cloud storage is required.
 
@@ -138,18 +131,6 @@ gemini-3-pro-image-preview
 
 ```
 
-### Video Generation
-
-Google Veo
-
-Model used:
-
-```
-
-models/veo-3.1-fast-generate-preview
-
-```
-
 ---
 
 # Project Structure
@@ -172,8 +153,7 @@ virtual-tryon/
 ├── storage/            (created at runtime, git-ignored)
 │ ├── uploads/
 │ └── outputs/
-│   ├── images/
-│   └── videos/
+│   └── images/
 │
 ├── tests/
 │
@@ -225,12 +205,6 @@ README.md
              Generated Try-On Image
                         │
                         ▼
-                Google Veo Provider
-                        │
-                        ▼
-               Generated Video (MP4)
-                        │
-                        ▼
                   Frontend Display
 
 ```
@@ -248,7 +222,7 @@ This makes it easier to:
 - maintain the codebase
 - add new providers in the future
 
-The frontend never communicates directly with Gemini or Veo. Every request goes through the backend, which handles validation, prompt generation, storage and error handling.
+The frontend never communicates directly with Gemini. Every request goes through the backend, which handles validation, prompt generation, storage and error handling.
 
 ---
 # Installation
@@ -265,7 +239,6 @@ Before running the project, make sure the following are installed:
 You will also need:
 
 - A Google AI Studio API key (Gemini)
-- A Google AI Studio API key with access to Veo
 
 ---
 
@@ -316,9 +289,9 @@ cp .env.example .env
 ```
 
 Open `.env` and set `GEMINI_API_KEY` to your Google AI Studio key. The backend
-refuses to start without it while `GEMINI_PROVIDER=google` or
-`VIDEO_PROVIDER=veo`. To try the app without a key, set both to `fake`: the
-"try-on" then returns your photo unchanged and the video is a placeholder.
+refuses to start without it while `GEMINI_PROVIDER=google`. To try the app
+without a key, set `GEMINI_PROVIDER=fake`: the "try-on" then returns your photo
+unchanged.
 
 Now start the backend server.
 
@@ -379,9 +352,6 @@ Below are the most important ones.
 | GEMINI_PROVIDER | AI provider for image generation |
 | GEMINI_API_KEY | Google AI Studio API key |
 | GEMINI_MODEL | Gemini image generation model |
-| VIDEO_PROVIDER | Video generation provider |
-| VEO_MODEL | Google Veo model |
-| VEO_PROMPT | Default animation prompt |
 | STORAGE_DIR | Local storage directory |
 
 The repository already contains a `.env.example` file with all available options.
@@ -420,22 +390,6 @@ GEMINI_API_KEY=YOUR_API_KEY
 
 ---
 
-## 2. Google Veo
-
-Used for converting the generated image into a short animation.
-
-Model used:
-
-```
-models/veo-3.1-fast-generate-preview
-```
-
-The project reuses the same Google AI Studio API key.
-
-No additional authentication is required.
-
----
-
 # Running the Application
 
 Start both backend and frontend.
@@ -444,9 +398,7 @@ Start both backend and frontend.
 2. Choose a jewellery item.
 3. Click **Generate Try-On**.
 4. Wait for Gemini to generate the result.
-5. Click **Generate Video**.
-6. Wait for Veo to finish processing.
-7. View or download the final image and video.
+5. View or download the final image.
 
 ---
 
@@ -472,16 +424,6 @@ Uses Gemini to generate a realistic jewellery try-on.
 
 ---
 
-## Generate Video
-
-```
-POST /api/v1/videos
-```
-
-Uses Google Veo to animate the generated image.
-
----
-
 ## Download Image
 
 ```
@@ -492,22 +434,12 @@ Returns the generated image.
 
 ---
 
-## Download Video
-
-```
-GET /api/v1/videos/{video_id}/content
-```
-
-Returns the generated MP4.
-
----
-
 # Gemini Prompt Design
 
 One of the main goals while designing the prompt was to make the generated jewellery look natural without changing the user's identity.
-The prompt first determines the jewellery category and automatically chooses the correct user image. Face images are used for necklaces and earrings, while hand images are used for rings, bracelets, and watches.
+The frontend chooses the correct user image from the jewellery category: face images are used for necklaces, earrings, nose pins and maang tikka, and hand images for rings, bracelets, bangles and watches.
 Special attention was given to preserving the user's facial features, hand shape, skin tone, lighting, and background. The prompt also instructs Gemini to keep the jewellery's original colour, material, and design unchanged so that the output closely matches the catalogue image.
-Instead of using one generic prompt, the application uses category-specific instructions to improve placement and realism. This approach produced more consistent and visually accurate results during testing.
+Each category has its own block covering placement, real-world scale, fit and physics, the styles to recognise (for example chokers, jhumkas, naths, stacked bangles) and edge cases such as hidden ears, sleeves or jewellery the person already wears. See [docs/PROMPT_DESIGN.md](docs/PROMPT_DESIGN.md) for the full design.
 
 ---
 
@@ -539,20 +471,6 @@ Instead of using one generic prompt, the application uses category-specific inst
 
 
 ---
-
-## Generated Video
-
-
-
-https://github.com/user-attachments/assets/ef42a1a1-1c86-4dbe-b862-3bb747438a81
-
-
-
-
-https://github.com/user-attachments/assets/02be3018-f0a0-473d-b890-e161339b1804
-
-
-
 
 # Future Improvements
 
