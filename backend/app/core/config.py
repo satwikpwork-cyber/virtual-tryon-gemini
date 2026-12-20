@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = None
     gemini_project_id: str | None = None
     gemini_location: str = "us-central1"
-    gemini_model: str = "models/nano-banana-pro-preview"
+    gemini_model: str = "gemini-3-pro-image-preview"
     gemini_temperature: float = 0.2
     gemini_top_p: float = 0.95
     gemini_candidate_count: int = 1
@@ -45,6 +45,22 @@ class Settings(BaseSettings):
     )
     veo_timeout_seconds: float = 300.0
     veo_poll_interval_seconds: float = 10.0
+
+    def configuration_errors(self) -> list[str]:
+        errors: list[str] = []
+        if self.gemini_provider == "google":
+            if self.gemini_use_vertex:
+                if not self.gemini_project_id:
+                    errors.append(
+                        "GEMINI_PROJECT_ID is required when GEMINI_USE_VERTEX is true."
+                    )
+            elif not self.gemini_api_key:
+                errors.append(
+                    "GEMINI_API_KEY is required when GEMINI_PROVIDER is 'google'."
+                )
+        if self.video_provider == "veo" and not self.gemini_api_key:
+            errors.append("GEMINI_API_KEY is required when VIDEO_PROVIDER is 'veo'.")
+        return errors
 
     @property
     def allowed_image_mime_type_set(self) -> frozenset[str]:

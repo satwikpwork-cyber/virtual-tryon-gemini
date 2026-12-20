@@ -176,3 +176,12 @@ class ResultNotFoundError(Exception):
     def __init__(self, result_id: str) -> None:
         self.detail = f"Result not found: {result_id}."
         super().__init__(self.detail)
+
+
+class ConfigurationError(Exception):
+    status_code: int = 503
+    code: str = "NOT_CONFIGURED"
+
+    def __init__(self, detail: str) -> None:
+        self.detail = detail
+        super().__init__(detail)

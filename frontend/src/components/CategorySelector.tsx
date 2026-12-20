@@ -6,6 +6,11 @@ interface CategorySelectorProps {
   onChange: (category: JewelleryCategory) => void;
 }
 
+// Glasses is supported by the API but has no catalogue item yet, so it is not offered.
+const SELECTABLE_CATEGORIES = JEWELLERY_CATEGORIES.filter(
+  (category) => category !== "glasses"
+);
+
 function label(category: JewelleryCategory): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
 }
@@ -26,7 +31,7 @@ export default function CategorySelector({
         onChange={(event) => onChange(event.target.value as JewelleryCategory)}
         className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {JEWELLERY_CATEGORIES.map((category) => (
+        {SELECTABLE_CATEGORIES.map((category) => (
           <option key={category} value={category}>
             {label(category)}
           </option>

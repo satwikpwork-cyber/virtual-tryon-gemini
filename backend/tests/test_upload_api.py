@@ -81,3 +81,9 @@ def test_openapi_documents_upload(client):
     operation = schema["paths"]["/api/v1/uploads"]["post"]
     assert "201" in operation["responses"]
     assert "Uploads" in operation["tags"]
+
+
+def test_oversized_or_unsafe_request_id_is_replaced(client):
+    for supplied in ("x" * 129, "bad id with spaces"):
+        response = client.get("/health", headers={"X-Request-ID": supplied})
+        assert response.headers["x-request-id"].startswith("req_")

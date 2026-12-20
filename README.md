@@ -134,7 +134,7 @@ Model used:
 
 ```
 
-models/nano-banana-pro-preview
+gemini-3-pro-image-preview
 
 ```
 
@@ -169,10 +169,11 @@ virtual-tryon/
 │ ├── services/
 │ └── utils/
 │
-├── storage/
+├── storage/            (created at runtime, git-ignored)
 │ ├── uploads/
-│ ├── outputs/
-│ └── videos/
+│ └── outputs/
+│   ├── images/
+│   └── videos/
 │
 ├── tests/
 │
@@ -188,8 +189,7 @@ frontend/
 │ ├── api/
 │ ├── components/
 │ ├── hooks/
-│ ├── data/
-│ └── pages/
+│ └── data/
 │
 └── package.json
 
@@ -272,9 +272,9 @@ You will also need:
 # Clone the Repository
 
 ```bash
-git clone  https://github.com/adityaa1912/virtual-tryon
+git clone https://github.com/satwikpwork-cyber/virtual-tryon-gemini
 
-cd virtual-tryon
+cd virtual-tryon-gemini
 ```
 
 ---
@@ -314,6 +314,11 @@ Create a `.env` file by copying the example.
 ```bash
 cp .env.example .env
 ```
+
+Open `.env` and set `GEMINI_API_KEY` to your Google AI Studio key. The backend
+refuses to start without it while `GEMINI_PROVIDER=google` or
+`VIDEO_PROVIDER=veo`. To try the app without a key, set both to `fake`: the
+"try-on" then returns your photo unchanged and the video is a placeholder.
 
 Now start the backend server.
 
@@ -392,7 +397,7 @@ Used for generating the jewellery try-on image.
 Model used:
 
 ```
-models/nano-banana-pro-preview
+gemini-3-pro-image-preview
 ```
 
 API Key:

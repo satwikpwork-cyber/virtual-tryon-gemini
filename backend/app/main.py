@@ -4,10 +4,16 @@ from app.api.errors import register_exception_handlers
 from app.api.middleware import RequestIDMiddleware
 from app.api.routes import health, results, tryon, uploads, videos
 from app.core.config import Settings, get_settings
+from app.core.exceptions import ConfigurationError
 
 
 def create_app() -> FastAPI:
     settings: Settings = get_settings()
+    errors = settings.configuration_errors()
+    if errors:
+        raise ConfigurationError(
+            "Invalid configuration (check backend/.env): " + " ".join(errors)
+        )
     application = FastAPI(title=settings.service_name, version=settings.app_version)
     application.add_middleware(RequestIDMiddleware)
     application.include_router(health.router)

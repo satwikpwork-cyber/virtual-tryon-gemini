@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import Depends, File, UploadFile
 
 from app.core.config import Settings, get_settings
+from app.core.exceptions import ConfigurationError
 from app.models.gemini import GenerationConfig
 from app.models.upload import ValidatedImage
 from app.services.gemini_google import GoogleGeminiProvider
@@ -75,7 +76,7 @@ def get_gemini_provider(settings: Settings = Depends(get_settings)) -> GeminiPro
         return FakeGeminiProvider()
     if settings.gemini_use_vertex:
         if not settings.gemini_project_id:
-            raise RuntimeError(
+            raise ConfigurationError(
                 "GEMINI_PROJECT_ID is required when GEMINI_USE_VERTEX is true."
             )
         return GoogleGeminiProvider(
@@ -84,7 +85,7 @@ def get_gemini_provider(settings: Settings = Depends(get_settings)) -> GeminiPro
             location=settings.gemini_location,
         )
     if not settings.gemini_api_key:
-        raise RuntimeError(
+        raise ConfigurationError(
             "GEMINI_API_KEY is required when GEMINI_PROVIDER is 'google'."
         )
     return GoogleGeminiProvider(api_key=settings.gemini_api_key)
@@ -125,7 +126,7 @@ def get_tryon_service(
 def get_video_provider(settings: Settings = Depends(get_settings)) -> VideoProvider:
     if settings.video_provider == "veo":
         if not settings.gemini_api_key:
-            raise RuntimeError(
+            raise ConfigurationError(
                 "GEMINI_API_KEY is required when VIDEO_PROVIDER is 'veo'."
             )
         return VeoVideoProvider(

@@ -176,7 +176,7 @@ export default function App() {
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <UploadCard
                   title="Face photo"
-                  hint="For necklaces, earrings, glasses"
+                  hint="For necklaces, earrings"
                   status={face.status}
                   previewUrl={face.previewUrl}
                   error={face.error}
@@ -203,7 +203,14 @@ export default function App() {
                 disabled={generating}
                 onChange={(next) => {
                   setCategory(next);
-                  setCatalogueId(null);
+                  const selected = CATALOGUE.find(
+                    (entry) => entry.id === catalogueId
+                  );
+                  // A catalogue item only fits its own category, so drop it
+                  // rather than send, say, a necklace as a ring.
+                  if (selected && selected.category !== next) {
+                    clearJewellery();
+                  }
                 }}
               />
 

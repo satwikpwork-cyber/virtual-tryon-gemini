@@ -13,5 +13,6 @@ Vite from `frontend/public/jewellery/`:
 When an item is selected it is fetched and sent through the normal upload
 pipeline, so the backend receives the real PNG.
 
-To add or replace an item, drop a square PNG/JPG here and update
+To add or replace an item, drop a square PNG/JPG here (about 1500 px and
+under 10 MB, or the upload limits will reject it) and update
 `catalogue.ts`.
